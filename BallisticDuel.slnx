@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Numerik/Numerik.csproj" />
+  </Folder>
+  <Folder Name="/src/Game/">
+    <Project Path="src/Game/BallisticDuel.Game.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Numerik.Tests/Numerik.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/" />
+  <Folder Name="/tools/Experiments/">
+    <Project Path="tools/Experiments/BallisticDuel.Experiments.csproj" />
+  </Folder>
+</Solution>
