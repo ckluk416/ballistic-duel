@@ -13,6 +13,7 @@ public static class Arena
     public const double MuzzleHeight = 2.0;
     public const double BlastRadius = 6.0;
     public const double CraterRadius = 4.0;
+    public const double CraterDepth = 2.0;
     public const int MaxDamage = 35;
     public const int MaxHp = 100;
     public const double MinAngle = 5.0;

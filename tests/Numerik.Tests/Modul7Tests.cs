@@ -123,6 +123,16 @@ public class Modul7Tests
     }
 
     [Fact]
+    public void A_large_step_cannot_tunnel_through_a_thin_ridge()
+    {
+        static double Ridge(double x) => Math.Abs(x - 50) < 1.0 ? 40.0 : 0.0;
+        var start = State.Launch(0, 1, 40, 30, +1);
+        var shot = Trajectory.Simulate(Model, start, 0.5, IntegrationMethod.RungeKutta4, Ridge, -1, 1000);
+        Assert.True(shot.Landed);
+        Assert.InRange(shot.ImpactX, 48.9, 51.0);
+    }
+
+    [Fact]
     public void Simulation_rejects_a_non_positive_step()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>

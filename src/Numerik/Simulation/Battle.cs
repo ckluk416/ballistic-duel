@@ -141,7 +141,7 @@ public sealed class Battle
         CraterReport? crater = null;
         if (numeric.Landed && Config.CraterSamples > 0)
         {
-            var hole = new Crater(numeric.ImpactX, numeric.ImpactY, Arena.CraterRadius);
+            var hole = new Crater(numeric.ImpactX, numeric.ImpactY, Arena.CraterRadius, Arena.CraterDepth);
             var random = new Random(unchecked(Config.Seed * 7919 + Turn * 2 + (int)shooter + 3));
             var estimate = BlastArea.MonteCarlo(hole.X, hole.Y, hole.Radius, Terrain.Height, Config.CraterSamples, random);
             var referenceArea = BlastArea.ReferenceArea(hole.X, hole.Y, hole.Radius, Terrain.Height);

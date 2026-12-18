@@ -33,11 +33,8 @@ public static class Trajectory
         {
             var next = Integrator.Step(method, model, current, h);
             steps++;
-            var above = current.Y - ground(current.X);
-            var below = next.Y - ground(next.X);
-            if (above > 0 && below <= 0)
+            if (FindCrossing(current, next, h, ground) is { } ratio)
             {
-                var ratio = LocateCrossing(current, next, h, ground);
                 var hit = Hermite(current, next, h, ratio);
                 path.Add(hit);
                 return new TrajectoryResult(path, true, hit.X, hit.Y, time + ratio * h, steps);
@@ -71,10 +68,30 @@ public static class Trajectory
             a.Vy + s * (b.Vy - a.Vy));
     }
 
-    private static double LocateCrossing(State a, State b, double h, Func<double, double> ground)
+    public const int CollisionSamples = 8;
+
+    private static double? FindCrossing(State a, State b, double h, Func<double, double> ground)
     {
-        var lo = 0.0;
-        var hi = 1.0;
+        if (a.Y - ground(a.X) <= 0)
+        {
+            return null;
+        }
+
+        for (var k = 1; k <= CollisionSamples; k++)
+        {
+            var s = (double)k / CollisionSamples;
+            var p = Hermite(a, b, h, s);
+            if (p.Y - ground(p.X) <= 0)
+            {
+                return LocateCrossing(a, b, h, ground, (double)(k - 1) / CollisionSamples, s);
+            }
+        }
+
+        return null;
+    }
+
+    private static double LocateCrossing(State a, State b, double h, Func<double, double> ground, double lo, double hi)
+    {
         for (var i = 0; i < 50; i++)
         {
             var mid = 0.5 * (lo + hi);

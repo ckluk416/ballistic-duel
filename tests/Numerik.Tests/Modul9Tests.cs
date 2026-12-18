@@ -72,12 +72,12 @@ public class Modul9Tests
     }
 
     [Fact]
-    public void A_crater_lowers_the_ground_by_its_radius_at_the_centre()
+    public void A_crater_lowers_the_ground_by_its_depth_at_the_centre()
     {
         var terrain = new Terrain();
         var y = Arena.Ground(150);
-        terrain.Add(new Crater(150, y, 4));
-        Assert.Equal(y - 4, terrain.Height(150), 12);
+        terrain.Add(new Crater(150, y, 4, 2));
+        Assert.Equal(y - 2, terrain.Height(150), 12);
         Assert.Equal(Arena.Ground(160), terrain.Height(160));
         Assert.Equal(Arena.Ground(150), terrain.Height(150, 0));
     }
@@ -88,8 +88,8 @@ public class Modul9Tests
         var terrain = new Terrain();
         var y = Arena.Ground(150);
         var before = BlastArea.ReferenceArea(150, y, 4, terrain.Height);
-        terrain.Add(new Crater(150, y, 4));
-        var after = BlastArea.ReferenceArea(150, y - 4, 4, terrain.Height);
+        terrain.Add(new Crater(150, y, 4, 2));
+        var after = BlastArea.ReferenceArea(150, y - 2, 4, terrain.Height);
         Assert.True(after > before);
     }
 }
