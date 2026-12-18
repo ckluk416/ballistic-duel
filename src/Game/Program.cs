@@ -8,11 +8,11 @@ var settings = GameSettings.FromArgs(args);
 var captureIndex = Array.IndexOf(args, "--capture");
 
 SetConfigFlags(ConfigFlags.Msaa4xHint);
-InitWindow(Renderer2D.Width, Renderer2D.Height, "Ballistic Duel");
+InitWindow(Hud.Width, Hud.Height, "Ballistic Duel");
 SetTargetFPS(60);
 try
 {
-    var app = new GameApp(settings, new Renderer2D());
+    var app = new GameApp(settings, new Renderer2D(), new Renderer3D());
     if (captureIndex >= 0 && captureIndex + 1 < args.Length)
     {
         app.Capture(

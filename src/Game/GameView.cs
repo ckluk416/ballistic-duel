@@ -35,6 +35,22 @@ public sealed class GameView
 
     public TrajectoryResult? Preview { get; set; }
 
+    public bool ShellInFlight => CurrentShot is not null && FlightTime < CurrentShot.Numeric.ImpactTime;
+
+    public int VisibleCraters()
+    {
+        if (Battle is null)
+        {
+            return 0;
+        }
+
+        var pending = ShellInFlight && CurrentShot!.Crater is not null ? 1 : 0;
+        return Battle.Terrain.Craters.Count - pending;
+    }
+
+    public double Ground(double x) =>
+        Battle is null ? Arena.Ground(x) : Battle.Terrain.Height(Math.Clamp(x, 0, Arena.Width), VisibleCraters());
+
     public State? ProjectilePosition()
     {
         if (CurrentShot is null)
@@ -43,8 +59,7 @@ public sealed class GameView
         }
 
         var path = CurrentShot.Numeric.Path;
-        var h = Battle!.Config.StepSize;
-        var exact = FlightTime / h;
+        var exact = FlightTime / Battle!.Config.StepSize;
         var index = (int)Math.Floor(exact);
         if (index >= path.Count - 1)
         {

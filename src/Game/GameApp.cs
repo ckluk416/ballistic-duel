@@ -1,18 +1,21 @@
 using BallisticDuel.Game.Rendering;
 using BallisticDuel.Numerik.Modul3;
 using BallisticDuel.Numerik.Modul7;
+using BallisticDuel.Numerik.Modul8;
 using BallisticDuel.Numerik.Simulation;
 using Raylib_cs;
 using static Raylib_cs.Raylib;
 
 namespace BallisticDuel.Game;
 
-public sealed class GameApp(GameSettings settings, IBattleRenderer renderer)
+public sealed class GameApp(GameSettings settings, IBattleRenderer flat, IBattleRenderer depth)
 {
     private const double PlaybackSpeed = 2.5;
     private const double LandingPause = 0.8;
 
     private readonly GameView _view = new() { Settings = settings };
+
+    private IBattleRenderer Renderer => _view.Settings.View3D ? depth : flat;
 
     public void Run()
     {
@@ -21,7 +24,7 @@ public sealed class GameApp(GameSettings settings, IBattleRenderer renderer)
             Update(GetFrameTime());
             BeginDrawing();
             ClearBackground(Color.Black);
-            renderer.Draw(_view);
+            Renderer.Draw(_view);
             EndDrawing();
         }
     }
@@ -35,16 +38,24 @@ public sealed class GameApp(GameSettings settings, IBattleRenderer renderer)
         {
             _view.Angle = angle;
             _view.Power = power;
+            _view.CurrentShot = null;
+            _view.Screen = Screen.PlayerAim;
             RefreshPreview();
             SaveFrame(Path.Combine(directory, $"turn{turn}_aim.png"));
-            Show(_view.Battle.FirePlayer(angle, power));
+            var player = _view.Battle.FirePlayer(angle, power);
+            Show(player);
+            _view.FlightTime = player.Numeric.ImpactTime * 0.55;
+            SaveFrame(Path.Combine(directory, $"turn{turn}_player_flight.png"));
+            _view.FlightTime = player.Numeric.ImpactTime;
             SaveFrame(Path.Combine(directory, $"turn{turn}_player.png"));
             if (_view.Battle.IsOver)
             {
                 break;
             }
 
-            Show(_view.Battle.FireEnemy());
+            var enemy = _view.Battle.FireEnemy();
+            Show(enemy);
+            _view.FlightTime = enemy.Numeric.ImpactTime;
             SaveFrame(Path.Combine(directory, $"turn{turn}_enemy.png"));
         }
 
@@ -58,7 +69,7 @@ public sealed class GameApp(GameSettings settings, IBattleRenderer renderer)
     private void Show(ShotReport shot)
     {
         _view.CurrentShot = shot;
-        _view.FlightTime = shot.Numeric.ImpactTime;
+        _view.FlightTime = 0;
         _view.Screen = Screen.Flight;
         if (shot.Shooter == Side.Player)
         {
@@ -72,24 +83,33 @@ public sealed class GameApp(GameSettings settings, IBattleRenderer renderer)
 
     private void SaveFrame(string path)
     {
-        var target = LoadRenderTexture(Renderer2D.Width, Renderer2D.Height);
+        for (var i = 0; i < 40; i++)
+        {
+            BeginDrawing();
+            ClearBackground(Color.Black);
+            Renderer.Draw(_view);
+            EndDrawing();
+        }
+
+        var target = LoadRenderTexture(Hud.Width, Hud.Height);
         BeginTextureMode(target);
         ClearBackground(Color.Black);
-        renderer.Draw(_view);
+        Renderer.Draw(_view);
         EndTextureMode();
         var image = LoadImageFromTexture(target.Texture);
         ImageFlipVertical(ref image);
         ExportImage(image, path);
         UnloadImage(image);
         UnloadRenderTexture(target);
-        BeginDrawing();
-        ClearBackground(Color.Black);
-        renderer.Draw(_view);
-        EndDrawing();
     }
 
     private void Update(float dt)
     {
+        if (IsKeyPressed(KeyboardKey.V))
+        {
+            _view.Settings.View3D = !_view.Settings.View3D;
+        }
+
         switch (_view.Screen)
         {
             case Screen.Menu:
@@ -142,6 +162,31 @@ public sealed class GameApp(GameSettings settings, IBattleRenderer renderer)
         if (IsKeyPressed(KeyboardKey.Six))
         {
             s.SeedIndex = (s.SeedIndex + 1) % GameSettings.Seeds.Length;
+        }
+
+        if (IsKeyPressed(KeyboardKey.Seven))
+        {
+            s.Layered = !s.Layered;
+        }
+
+        if (IsKeyPressed(KeyboardKey.Eight))
+        {
+            s.Fit = (FitMethod)(((int)s.Fit + 1) % 3);
+        }
+
+        if (IsKeyPressed(KeyboardKey.Nine))
+        {
+            s.StationIndex = (s.StationIndex + 1) % GameSettings.StationCounts.Length;
+        }
+
+        if (IsKeyPressed(KeyboardKey.Zero))
+        {
+            s.NoiseIndex = (s.NoiseIndex + 1) % GameSettings.Noises.Length;
+        }
+
+        if (IsKeyPressed(KeyboardKey.M))
+        {
+            s.CraterIndex = (s.CraterIndex + 1) % GameSettings.CraterSampleOptions.Length;
         }
 
         if (IsKeyPressed(KeyboardKey.Enter))
@@ -208,14 +253,8 @@ public sealed class GameApp(GameSettings settings, IBattleRenderer renderer)
 
         if (IsKeyPressed(KeyboardKey.Space))
         {
-            Launch(_view.Battle!.FirePlayer(_view.Angle, _view.Power));
+            Show(_view.Battle!.FirePlayer(_view.Angle, _view.Power));
         }
-    }
-
-    private void Launch(ShotReport shot)
-    {
-        Show(shot);
-        _view.FlightTime = 0;
     }
 
     private void UpdateFlight(float dt)
@@ -239,7 +278,7 @@ public sealed class GameApp(GameSettings settings, IBattleRenderer renderer)
         }
         else if (shot.Shooter == Side.Player)
         {
-            Launch(battle.FireEnemy());
+            Show(battle.FireEnemy());
         }
         else
         {
