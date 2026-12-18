@@ -4,6 +4,11 @@ public static class Analytic
 {
     public static State At(BallisticModel model, State start, double t)
     {
+        if (!model.IsUniform)
+        {
+            throw new InvalidOperationException("The closed form needs a uniform wind.");
+        }
+
         var u = model.Drag * t;
         var decay = Math.Exp(-u);
         var growth = t * Relaxation(u);

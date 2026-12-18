@@ -12,6 +12,7 @@ public static class Arena
     public const double EnemyX = 350.0;
     public const double MuzzleHeight = 2.0;
     public const double BlastRadius = 6.0;
+    public const double CraterRadius = 4.0;
     public const int MaxDamage = 35;
     public const int MaxHp = 100;
     public const double MinAngle = 5.0;
@@ -25,9 +26,11 @@ public static class Arena
 
     public static BallisticModel Model(double wind) => new(Gravity, Drag, wind);
 
-    public static State Muzzle(double x, double speed, double angleDegrees, int direction) =>
-        State.Launch(x, Ground(x) + MuzzleHeight, speed, angleDegrees, direction);
+    public static State Muzzle(double x, double speed, double angleDegrees, int direction, Func<double, double>? ground = null) =>
+        State.Launch(x, (ground ?? Ground)(x) + MuzzleHeight, speed, angleDegrees, direction);
 
     public static int Damage(double distance) =>
         distance >= BlastRadius ? 0 : (int)Math.Round(MaxDamage * (1.0 - distance / BlastRadius));
+
+    public static double CraterMultiplier(double buriedFraction) => Math.Clamp(1.5 - buriedFraction, 0.5, 1.5);
 }

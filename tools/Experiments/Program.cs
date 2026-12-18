@@ -1,10 +1,68 @@
 ﻿using System.Globalization;
 using BallisticDuel.Numerik.Modul3;
 using BallisticDuel.Numerik.Modul7;
+using BallisticDuel.Numerik.Modul8;
+using BallisticDuel.Numerik.Modul9;
 using BallisticDuel.Numerik.Simulation;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 var section = args.Length > 0 ? args[0] : "all";
+
+if (section is "all" or "modul8")
+{
+    Console.WriteLine("== Modul 8: wind stations, seed 42 turn 1, AI uses the fitted profile (RK4 h=0.05, secant tol 0.05)");
+    var baseWind = new Battle(BattleConfig.Default).Wind;
+    foreach (var noise in new[] { 0.0, 1.0, 3.0 })
+    {
+        foreach (var stations in new[] { 3, 5, 9 })
+        {
+            foreach (var fit in new[] { FitMethod.Lagrange, FitMethod.LinearRegression, FitMethod.QuadraticLeastSquares })
+            {
+                var weather = new Weather(42, 1, baseWind, new WeatherSettings(fit, stations, noise));
+                var belief = Arena.Model(baseWind) with { WindProfile = weather.Estimate };
+                var truth = Arena.Model(baseWind) with { WindProfile = weather.True };
+                var aim = AimSolver.Solve(belief, Arena.EnemyX, Arena.EnemyPower, -1, Arena.PlayerX,
+                    IntegrationMethod.RungeKutta4, 0.05, new AimSettings(RootMethod.Secant, 0.05, 30));
+                var shot = Trajectory.Simulate(truth, Arena.Muzzle(Arena.EnemyX, Arena.EnemyPower, aim.AngleDegrees, -1),
+                    0.05, IntegrationMethod.RungeKutta4, Arena.Ground, 0, Arena.Width);
+                var miss = Math.Abs(shot.ImpactX - Arena.PlayerX);
+                Console.WriteLine(
+                    $"  noise={noise,-4} n={stations} {fit,-22} rmse={weather.Rmse,7:F4} m/s  angle={aim.AngleDegrees,8:F4}  miss={miss,7:F3} m  damage={Arena.Damage(miss)}");
+            }
+        }
+    }
+
+    var sample = new Weather(42, 1, baseWind, new WeatherSettings(FitMethod.Lagrange, 5, 1.0));
+    Console.WriteLine($"  base wind {baseWind}, shear {sample.Shear}");
+    Console.WriteLine("  stations (n=5, noise 1.0): " + string.Join("  ", sample.Heights.Zip(sample.Readings, (h, r) => $"{h:F0}m:{r:F4}")));
+    Console.WriteLine("  truth at stations:         " + string.Join("  ", sample.Heights.Select(h => $"{h:F0}m:{sample.True(h):F4}")));
+    foreach (var fit in new[] { FitMethod.LinearRegression, FitMethod.QuadraticLeastSquares })
+    {
+        var w = new Weather(42, 1, baseWind, new WeatherSettings(fit, 5, 1.0));
+        Console.WriteLine($"  {fit} coefficients (u): " + string.Join(", ", w.Fit.Coefficients.Select(c => c.ToString("F5"))));
+    }
+}
+
+if (section is "all" or "modul9")
+{
+    Console.WriteLine();
+    Console.WriteLine("== Modul 9: buried area of a crater disc (r = 4 m)");
+    foreach (var (label, cx) in new[] { ("slope x=150", 150.0), ("peak x=200", 200.0), ("valley x=128", 128.0) })
+    {
+        var cy = Arena.Ground(cx);
+        var reference = BlastArea.ReferenceArea(cx, cy, Arena.CraterRadius, Arena.Ground);
+        Console.WriteLine($"{label}: reference area {reference:F4} m2, fraction {reference / (Math.PI * 16):F4}");
+        foreach (var n in new[] { 100, 1000, 10000 })
+        {
+            foreach (var seed in new[] { 42, 7, 91 })
+            {
+                var est = BlastArea.MonteCarlo(cx, cy, Arena.CraterRadius, Arena.Ground, n, new Random(seed));
+                Console.WriteLine(
+                    $"  N={n,-6} seed={seed,-3} buried={est.Buried,5}  area={est.Area,8:F4}  error={Math.Abs(est.Area - reference),7:F4}  fraction={est.Fraction:F4}  multiplier={Arena.CraterMultiplier(est.Fraction):F4}");
+            }
+        }
+    }
+}
 
 if (section is "all" or "tuning")
 {

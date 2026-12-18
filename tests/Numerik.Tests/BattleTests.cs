@@ -39,6 +39,49 @@ public class BattleTests
     }
 
     [Fact]
+    public void Default_configuration_reproduces_the_proposal_numbers()
+    {
+        var battle = new Battle(BattleConfig.Default);
+        Assert.Equal(2.0, battle.Wind);
+        var player = battle.FirePlayer(30.2, 65);
+        Assert.Equal(0.163, player.Distance, 3);
+        Assert.Equal(34, player.Damage);
+        var enemy = battle.FireEnemy();
+        Assert.Equal(24.375, enemy.AngleDegrees, 12);
+        Assert.Equal(2.026, enemy.Distance, 3);
+        Assert.Equal(23, enemy.Damage);
+        Assert.Empty(battle.Terrain.Craters);
+    }
+
+    [Fact]
+    public void Layered_wind_keeps_the_same_base_wind_sequence()
+    {
+        var uniform = new Battle(BattleConfig.Default);
+        var layered = new Battle(BattleConfig.Default with
+        {
+            Weather = new WeatherSettings(Modul8.FitMethod.Lagrange, 5, 1.0),
+        });
+        Assert.Equal(uniform.Wind, layered.Wind);
+        Assert.NotNull(layered.Weather);
+        Assert.False(layered.TrueModel.IsUniform);
+        var shot = layered.FirePlayer(30.2, 65);
+        Assert.True(shot.Reference.Landed);
+        Assert.InRange(shot.ErrorVsReference, 0, 0.01);
+    }
+
+    [Fact]
+    public void Monte_carlo_craters_deform_the_terrain_and_scale_the_damage()
+    {
+        var battle = new Battle(BattleConfig.Default with { CraterSamples = 1000 });
+        var shot = battle.FirePlayer(30.2, 65);
+        Assert.NotNull(shot.Crater);
+        Assert.Single(battle.Terrain.Craters);
+        Assert.Equal(1000, shot.Crater!.Estimate.Samples);
+        Assert.Equal((int)Math.Round(shot.BaseDamage * shot.Crater.Multiplier), shot.Damage);
+        Assert.True(battle.Terrain.Height(shot.Numeric.ImpactX) < Arena.Ground(shot.Numeric.ImpactX));
+    }
+
+    [Fact]
     public void Every_shot_records_the_error_against_the_closed_form()
     {
         var battle = new Battle(BattleConfig.Default);
