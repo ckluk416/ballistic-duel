@@ -153,9 +153,14 @@ src/Numerik/        metode numerik dan aturan pertandingan, tanpa ketergantungan
   Modul9/           BlastArea
   Simulation/       Arena, Battle, Terrain, Weather, Reference
 src/Game/           antarmuka Raylib-cs: menu, input, HUD, renderer 2D dan 3D
+  assets/fonts/     font Atkinson Hyperlegible dan lisensinya
 tests/Numerik.Tests uji unit xUnit
 tools/Experiments   pencetak tabel percobaan
 docs/screenshots    tangkapan layar
 ```
 
 Semua perhitungan berada di `src/Numerik`, terpisah dari tampilan. Kedua renderer hanya membaca keadaan pertandingan melalui `IBattleRenderer`.
+
+## Aset
+
+Teks antarmuka memakai font [Atkinson Hyperlegible](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible) karya Braille Institute of America, dirilis dengan SIL Open Font License 1.1. Salinan lisensinya ada di `src/Game/assets/fonts/OFL.txt`.

@@ -54,7 +54,7 @@ public static class Hud
 
     private static void DrawHeader(GameView view, Battle battle)
     {
-        DrawText("BALLISTIC DUEL", 20, 14, 26, Ink);
+        Typeface.Draw("BALLISTIC DUEL", 20, 12, 28, Ink, true);
         var s = view.Settings;
         var line = $"Integrator {GameSettings.MethodName(s.Method)}   h {GameSettings.Number(s.StepSize)} s   |   " +
                    $"AI {GameSettings.AimName(s.AimMethod)}   tol {GameSettings.Number(s.Tolerance)} m   budget {s.Budget}   |   seed {s.Seed}";
@@ -68,7 +68,7 @@ public static class Hud
             line += $"   |   MC N={s.CraterSamples}";
         }
 
-        DrawText(line, 20, 46, 16, Muted);
+        Typeface.Draw(line, 20, 46, 17, Muted);
         DrawHp("Pemain", battle.PlayerHp, 20, 76, Mint);
         DrawHp("AI", battle.EnemyHp, Width - 240, 76, Coral);
 
@@ -77,20 +77,20 @@ public static class Hud
         var label = battle.Weather is null
             ? $"Giliran {battle.Turn}   Angin {GameSettings.Number(wind, "+0.0;-0.0;0.0")} m/s {arrow}"
             : $"Giliran {battle.Turn}   Angin berlapis (dasar {GameSettings.Number(wind, "+0.0;-0.0;0.0")} m/s)";
-        DrawText(label, Width / 2 - MeasureText(label, 22) / 2, 18, 22, Gold);
+        Typeface.Draw(label, Width / 2 - Typeface.Measure(label, 22) / 2, 18, 22, Gold);
 
         if (view.Screen == Screen.PlayerAim)
         {
-            var aim = $"Sudut {GameSettings.Number(view.Angle, "0.0")} deg   Daya {GameSettings.Number(view.Power, "0.0")} m/s";
-            DrawText(aim, Width / 2 - MeasureText(aim, 22) / 2, 80, 22, Mint);
+            var aim = $"Sudut {GameSettings.Number(view.Angle, "0.0")}°   Daya {GameSettings.Number(view.Power, "0.0")} m/s";
+            Typeface.Draw(aim, Width / 2 - Typeface.Measure(aim, 22) / 2, 80, 22, Mint);
             const string help = "Kiri/Kanan sudut   Atas/Bawah daya   Spasi tembak   G jalur acuan   V 2D/3D   R menu";
-            DrawText(help, Width / 2 - MeasureText(help, 16) / 2, 108, 16, Muted);
+            Typeface.Draw(help, Width / 2 - Typeface.Measure(help, 16) / 2, 108, 16, Muted);
         }
     }
 
     private static void DrawHp(string name, int hp, int x, int y, Color color)
     {
-        DrawText($"{name} {hp}/{Arena.MaxHp}", x, y, 18, Ink);
+        Typeface.Draw($"{name} {hp}/{Arena.MaxHp}", x, y, 18, Ink);
         DrawRectangle(x, y + 24, 220, 10, Edge);
         DrawRectangle(x, y + 24, (int)(220.0 * hp / Arena.MaxHp), 10, color);
     }
@@ -99,36 +99,36 @@ public static class Hud
     {
         DrawRectangle(x, y, 610, 150, Panel);
         DrawRectangleLines(x, y, 610, 150, Edge);
-        DrawText(title, x + 12, y + 10, 20, color);
+        Typeface.Draw(title, x + 12, y + 8, 22, color, true);
         if (shot is null)
         {
-            DrawText("Belum ada tembakan.", x + 12, y + 40, 18, Muted);
+            Typeface.Draw("Belum ada tembakan.", x + 12, y + 40, 18, Muted);
             return;
         }
 
         var n = GameSettings.Number;
         var reference = shot.Weather is null ? "Analitik" : "Acuan RK4 h=0,001";
-        DrawText($"Sudut {n(shot.AngleDegrees, "0.000")} deg   Daya {n(shot.Power, "0.0")} m/s   Angin dasar {n(shot.Wind, "+0.0;-0.0;0.0")} m/s",
-            x + 12, y + 36, 17, Ink);
-        DrawText($"Jatuh x {n(shot.Numeric.ImpactX, "0.000")} m   {reference} {n(shot.Reference.ImpactX, "0.000")} m   Galat {n(shot.ErrorVsReference, "0.0000")} m",
-            x + 12, y + 58, 17, Ink);
+        Typeface.Draw($"Sudut {n(shot.AngleDegrees, "0.000")}°   Daya {n(shot.Power, "0.0")} m/s   Angin dasar {n(shot.Wind, "+0.0;-0.0;0.0")} m/s",
+            x + 12, y + 36, 18, Ink);
+        Typeface.Draw($"Jatuh x {n(shot.Numeric.ImpactX, "0.000")} m   {reference} {n(shot.Reference.ImpactX, "0.000")} m   Galat {n(shot.ErrorVsReference, "0.0000")} m",
+            x + 12, y + 58, 18, Ink);
         var evals = shot.Numeric.Steps * Integrator.EvaluationsPerStep(method);
-        DrawText($"Langkah {shot.Numeric.Steps}   Evaluasi f {evals}   Jarak ke target {n(shot.Distance, "0.00")} m   Damage {shot.Damage}",
-            x + 12, y + 80, 17, Ink);
+        Typeface.Draw($"Langkah {shot.Numeric.Steps}   Evaluasi f {evals}   Jarak ke target {n(shot.Distance, "0.00")} m   Damage {shot.Damage}",
+            x + 12, y + 80, 18, Ink);
         var line = y + 102;
         if (shot.Aim is { } aim)
         {
             var status = aim.Root.Converged ? "konvergen" : "batas iterasi";
-            DrawText($"Bidik: {aim.Root.Iterations} iterasi, {aim.Root.Evaluations} simulasi, sisa f {n(aim.PredictedMiss, "0.000")} m ({status})",
-                x + 12, line, 16, Gold);
+            Typeface.Draw($"Bidik: {aim.Root.Iterations} iterasi, {aim.Root.Evaluations} simulasi, sisa f {n(aim.PredictedMiss, "0.000")} m ({status})",
+                x + 12, line, 17, Gold);
             line += 22;
         }
 
         if (shot.Crater is { } crater)
         {
-            DrawText($"Kawah MC N={crater.Estimate.Samples}: luas {n(crater.Estimate.Area, "0.00")} m2 (acuan {n(crater.ReferenceArea, "0.00")}), " +
-                     $"terkubur {n(crater.Estimate.Fraction, "0.000")}, damage x{n(crater.Multiplier, "0.00")}",
-                x + 12, line, 16, Mint);
+            Typeface.Draw($"Kawah MC N={crater.Estimate.Samples}: luas {n(crater.Estimate.Area, "0.00")} m² (acuan {n(crater.ReferenceArea, "0.00")}), " +
+                     $"terkubur {n(crater.Estimate.Fraction, "0.000")}, damage ×{n(crater.Multiplier, "0.00")}",
+                x + 12, line, 17, Mint);
         }
     }
 
@@ -137,7 +137,7 @@ public static class Hud
         const int size = 190;
         DrawRectangle(x, y, size, size + 56, Panel);
         DrawRectangleLines(x, y, size, size + 56, Edge);
-        DrawText($"Sampel MC kawah (N={crater.Estimate.Samples})", x + 8, y + 8, 14, Ink);
+        Typeface.Draw($"Sampel MC kawah (N={crater.Estimate.Samples})", x + 8, y + 8, 14, Ink);
         var r = crater.Crater.Radius;
         var left = x + 15;
         var top = y + 30;
@@ -167,8 +167,8 @@ public static class Hud
 
         DrawCircleLinesV(new(Px(crater.Crater.X), Py(crater.Crater.Y)), plot / 2, Gold);
         var n = GameSettings.Number;
-        DrawText($"Luas {n(crater.Estimate.Area, "0.00")} m2, acuan {n(crater.ReferenceArea, "0.00")}", x + 8, y + size + 4, 13, Ink);
-        DrawText($"Galat {n(crater.AreaError, "0.00")} m2, damage x{n(crater.Multiplier, "0.00")}", x + 8, y + size + 22, 13, Mint);
+        Typeface.Draw($"Luas {n(crater.Estimate.Area, "0.00")} m², acuan {n(crater.ReferenceArea, "0.00")}", x + 8, y + size + 4, 13, Ink);
+        Typeface.Draw($"Galat {n(crater.AreaError, "0.00")} m², damage ×{n(crater.Multiplier, "0.00")}", x + 8, y + size + 22, 13, Mint);
     }
 
     private static void DrawWindGauge(Weather weather, int x, int y)
@@ -178,7 +178,7 @@ public static class Hud
         const double span = 12.0;
         DrawRectangle(x, y, w, h, Panel);
         DrawRectangleLines(x, y, w, h, Edge);
-        DrawText("Profil angin (m/s)", x + 10, y + 8, 16, Ink);
+        Typeface.Draw("Profil angin (m/s)", x + 10, y + 8, 16, Ink);
         var left = x + 46;
         var right = x + w - 12;
         var top = y + 36;
@@ -189,11 +189,11 @@ public static class Hud
 
         DrawLine((int)Px(0), top, (int)Px(0), bottom, Edge);
         DrawLine(left, bottom, right, bottom, Edge);
-        DrawText("-12", left - 8, bottom + 4, 12, Muted);
-        DrawText("0", (int)Px(0) - 3, bottom + 4, 12, Muted);
-        DrawText("12", right - 12, bottom + 4, 12, Muted);
-        DrawText("120 m", x + 8, top - 6, 12, Muted);
-        DrawText("20 m", x + 8, bottom - 6, 12, Muted);
+        Typeface.Draw("-12", left - 8, bottom + 4, 12, Muted);
+        Typeface.Draw("0", (int)Px(0) - 3, bottom + 4, 12, Muted);
+        Typeface.Draw("12", right - 12, bottom + 4, 12, Muted);
+        Typeface.Draw("120 m", x + 8, top - 6, 12, Muted);
+        Typeface.Draw("20 m", x + 8, bottom - 6, 12, Muted);
         const int steps = 60;
         for (var i = 1; i <= steps; i++)
         {
@@ -208,8 +208,8 @@ public static class Hud
             DrawCircleV(new(Px(weather.Readings[i]), Py(weather.Heights[i])), 4, Mint);
         }
 
-        DrawText(GameSettings.FitName(weather.Settings.Method), x + 10, y + h - 36, 14, Gold);
-        DrawText($"{weather.Heights.Count} stasiun   RMSE {GameSettings.Number(weather.Rmse, "0.00")} m/s", x + 10, y + h - 18, 13, Ink);
+        Typeface.Draw(GameSettings.FitName(weather.Settings.Method), x + 10, y + h - 36, 14, Gold);
+        Typeface.Draw($"{weather.Heights.Count} stasiun   RMSE {GameSettings.Number(weather.Rmse, "0.00")} m/s", x + 10, y + h - 18, 13, Ink);
     }
 
     private static void DrawResult(Battle battle)
@@ -217,17 +217,17 @@ public static class Hud
         DrawRectangle(390, 300, 500, 150, Panel);
         DrawRectangleLines(390, 300, 500, 150, Gold);
         var title = battle.Winner == Side.Player ? "Pemain menang" : "AI menang";
-        DrawText(title, 640 - MeasureText(title, 40) / 2, 330, 40, Gold);
+        Typeface.Draw(title, 640 - Typeface.Measure(title, 40, true) / 2, 330, 40, Gold, true);
         const string hint = "Enter atau R untuk kembali ke menu";
-        DrawText(hint, 640 - MeasureText(hint, 20) / 2, 400, 20, Ink);
+        Typeface.Draw(hint, 640 - Typeface.Measure(hint, 20) / 2, 400, 20, Ink);
     }
 
     private static void DrawMenu(GameSettings s)
     {
         DrawRectangle(220, 30, 840, 640, Panel);
         DrawRectangleLines(220, 30, 840, 640, Edge);
-        DrawText("BALLISTIC DUEL", 260, 52, 44, Ink);
-        DrawText("Artileri bergiliran dengan metode numerik", 260, 104, 20, Muted);
+        Typeface.Draw("BALLISTIC DUEL", 260, 48, 48, Ink, true);
+        Typeface.Draw("Artileri bergiliran dengan metode numerik", 260, 104, 20, Muted);
         var rows = new (string Key, string Label, string Value)[]
         {
             ("1", "Integrator lintasan (Modul 7)", GameSettings.MethodName(s.Method)),
@@ -247,11 +247,11 @@ public static class Hud
         {
             var y = 150 + i * 38;
             var dimmed = (i is 7 or 8 or 9) && !s.Layered;
-            DrawText(rows[i].Key, 270, y, 22, Gold);
-            DrawText(rows[i].Label, 310, y, 22, dimmed ? Muted : Ink);
-            DrawText(rows[i].Value, 760, y, 22, dimmed ? Muted : Mint);
+            Typeface.Draw(rows[i].Key, 270, y, 22, Gold);
+            Typeface.Draw(rows[i].Label, 310, y, 22, dimmed ? Muted : Ink);
+            Typeface.Draw(rows[i].Value, 760, y, 22, dimmed ? Muted : Mint);
         }
 
-        DrawText("Tekan tombol untuk mengganti nilai. Enter untuk mulai, Esc untuk keluar.", 260, 620, 18, Muted);
+        Typeface.Draw("Tekan tombol untuk mengganti nilai. Enter untuk mulai, Esc untuk keluar.", 260, 620, 18, Muted);
     }
 }

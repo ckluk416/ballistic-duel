@@ -10,6 +10,7 @@ var captureIndex = Array.IndexOf(args, "--capture");
 SetConfigFlags(ConfigFlags.Msaa4xHint);
 InitWindow(Hud.Width, Hud.Height, "Ballistic Duel");
 SetTargetFPS(60);
+Typeface.Load();
 try
 {
     var app = new GameApp(settings, new Renderer2D(), new Renderer3D());
@@ -28,6 +29,7 @@ try
 }
 finally
 {
+    Typeface.Unload();
     CloseWindow();
 }
 
