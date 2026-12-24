@@ -78,7 +78,7 @@ public sealed class Renderer3D : IBattleRenderer
         var battle = view.Battle!;
         DrawTank(view, Arena.PlayerX, view.Angle, +1, Hud.Mint);
         DrawTank(view, Arena.EnemyX, view.LastEnemyShot?.AngleDegrees ?? 30, -1, Hud.Coral);
-        if (battle.Weather is { } weather)
+        if ((view.CurrentShot is { } shown ? shown.Weather : battle.Weather) is { } weather)
         {
             DrawWindStations(weather);
         }

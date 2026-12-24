@@ -72,11 +72,12 @@ public static class Hud
         DrawHp("Pemain", battle.PlayerHp, 20, 76, Mint);
         DrawHp("AI", battle.EnemyHp, Width - 240, 76, Coral);
 
-        var wind = battle.Wind;
+        var turn = view.CurrentShot?.Turn ?? battle.Turn;
+        var wind = view.CurrentShot?.Wind ?? battle.Wind;
         var arrow = wind >= 0 ? "->" : "<-";
         var label = battle.Weather is null
-            ? $"Giliran {battle.Turn}   Angin {GameSettings.Number(wind, "+0.0;-0.0;0.0")} m/s {arrow}"
-            : $"Giliran {battle.Turn}   Angin berlapis (dasar {GameSettings.Number(wind, "+0.0;-0.0;0.0")} m/s)";
+            ? $"Giliran {turn}   Angin {GameSettings.Number(wind, "+0.0;-0.0;0.0")} m/s {arrow}"
+            : $"Giliran {turn}   Angin berlapis (dasar {GameSettings.Number(wind, "+0.0;-0.0;0.0")} m/s)";
         Typeface.Draw(label, Width / 2 - Typeface.Measure(label, 22) / 2, 18, 22, Gold);
 
         if (view.Screen == Screen.PlayerAim)
