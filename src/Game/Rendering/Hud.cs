@@ -32,8 +32,8 @@ public static class Hud
 
         var battle = view.Battle!;
         DrawHeader(view, battle);
-        DrawShotPanel(view.LastPlayerShot, battle.Config.Method, 20, 128, "Tembakan pemain", Mint);
-        DrawShotPanel(view.LastEnemyShot, battle.Config.Method, 650, 128, "Tembakan AI", Coral);
+        DrawShotPanel(view.LastPlayerShot, view.IsInFlight(view.LastPlayerShot), battle.Config.Method, 20, 128, "Tembakan pemain", Mint);
+        DrawShotPanel(view.LastEnemyShot, view.IsInFlight(view.LastEnemyShot), battle.Config.Method, 650, 128, "Tembakan AI", Coral);
         var shownWeather = view.CurrentShot is null ? battle.Weather : view.CurrentShot.Weather;
         if (shownWeather is { } weather)
         {
@@ -69,8 +69,8 @@ public static class Hud
         }
 
         Typeface.Draw(line, 20, 46, 17, Muted);
-        DrawHp("Pemain", battle.PlayerHp, 20, 76, Mint);
-        DrawHp("AI", battle.EnemyHp, Width - 240, 76, Coral);
+        DrawHp("Pemain", view.VisibleHp(Side.Player), 20, 76, Mint);
+        DrawHp("AI", view.VisibleHp(Side.Enemy), Width - 240, 76, Coral);
 
         var turn = view.CurrentShot?.Turn ?? battle.Turn;
         var wind = view.CurrentShot?.Wind ?? battle.Wind;
@@ -96,7 +96,7 @@ public static class Hud
         DrawRectangle(x, y + 24, (int)(220.0 * hp / Arena.MaxHp), 10, color);
     }
 
-    private static void DrawShotPanel(ShotReport? shot, IntegrationMethod method, int x, int y, string title, Color color)
+    private static void DrawShotPanel(ShotReport? shot, bool inFlight, IntegrationMethod method, int x, int y, string title, Color color)
     {
         DrawRectangle(x, y, 610, 150, Panel);
         DrawRectangleLines(x, y, 610, 150, Edge);
@@ -111,6 +111,12 @@ public static class Hud
         var reference = shot.Weather is null ? "Analitik" : "Acuan RK4 h=0,001";
         Typeface.Draw($"Sudut {n(shot.AngleDegrees, "0.000")}°   Daya {n(shot.Power, "0.0")} m/s   Angin dasar {n(shot.Wind, "+0.0;-0.0;0.0")} m/s",
             x + 12, y + 36, 18, Ink);
+        if (inFlight)
+        {
+            Typeface.Draw("Peluru masih di udara.", x + 12, y + 58, 18, Muted);
+            return;
+        }
+
         Typeface.Draw($"Jatuh x {n(shot.Numeric.ImpactX, "0.000")} m   {reference} {n(shot.Reference.ImpactX, "0.000")} m   Galat {n(shot.ErrorVsReference, "0.0000")} m",
             x + 12, y + 58, 18, Ink);
         var evals = shot.Numeric.Steps * Integrator.EvaluationsPerStep(method);

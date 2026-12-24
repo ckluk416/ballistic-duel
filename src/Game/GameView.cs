@@ -37,6 +37,14 @@ public sealed class GameView
 
     public bool ShellInFlight => CurrentShot is not null && FlightTime < CurrentShot.Numeric.ImpactTime;
 
+    public bool IsInFlight(ShotReport? shot) => shot is not null && ShellInFlight && ReferenceEquals(shot, CurrentShot);
+
+    public int VisibleHp(Side side)
+    {
+        var damage = Battle!.History.Where(shot => shot.Shooter != side && !IsInFlight(shot)).Sum(shot => shot.Damage);
+        return Math.Max(0, Arena.MaxHp - damage);
+    }
+
     public int VisibleCraters()
     {
         if (Battle is null)
